@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TCMB Mevduat Faiz İzleme</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="viz-root">
+  <header class="top">
+    <div>
+      <h1>TL Mevduat Faiz İzleme</h1>
+      <p class="sub">Hazine Bilanço Yönetimi · karar destek paneli</p>
+    </div>
+    <div class="top-right">
+      <span id="srcBadge" class="badge">—</span>
+      <span id="asOf" class="muted">—</span>
+      <button id="btnRefresh" class="btn">Veriyi güncelle</button>
+    </div>
+  </header>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="grid two">
+    <div class="card">
+      <div class="card-head">
+        <h2>Vade bazında mevduat faizi ve politika göstergesi</h2>
+        <div class="seg" id="rangeSeg">
+          <button data-w="26">6A</button><button data-w="52" class="on">1Y</button>
+          <button data-w="104">2Y</button><button data-w="">Tümü</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="histChart"></canvas></div>
+      <p class="note">Mevduat: haftalık akım ağırlıklı ortalama, %. Politika göstergesi kesikli çizgi.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Mevduat getiri eğrisi</h2></div>
+      <div class="chart-box"><canvas id="curveChart"></canvas></div>
+      <p class="note">Bugün ile 4, 13 ve 52 hafta önceki eğri. X ekseni: vade (ay).</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Vade özeti</h2><span class="muted" id="snapNote"></span></div>
+    <div class="table-wrap"><table id="snapTable"></table></div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <div class="card-head"><h2>Politika faizi aktarımı (tarihsel)</h2></div>
+      <div class="chart-box short"><canvas id="ptChart"></canvas></div>
+      <div class="table-wrap"><table id="ptTable"></table></div>
+      <p class="note">Dağıtılmış gecikmeli OLS: Δmevduat = a + Σ b<sub>j</sub>·Δpolitika<sub>t−j</sub>. 1,00 = tam aktarım.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Son 26 haftada anomaliler</h2></div>
+      <div class="table-wrap"><table id="anomTable"></table></div>
+      <p class="note">Haftalık değişimin önceki 26 haftaya göre |z| ≥ 2,5 olduğu haftalar.</p>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <div class="card-head">
+        <h2>Fiyatlama pozisyonu</h2>
+        <button id="btnSaveBook" class="btn small">Kaydet</button>
+      </div>
+      <div class="table-wrap"><table id="bookTable"></table></div>
+      <div id="bookSummary" class="summary"></div>
+      <p class="note">Banka kotasyonu ve bakiyeleri örnek değerlerdir (EVDS'te yoktur); tablodan düzenleyip kaydedebilirsiniz.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Politika faizi senaryosu</h2></div>
+      <div class="controls">
+        <label>Politika değişimi: <b id="shockVal">−100 bp</b>
+          <input type="range" id="shock" min="-500" max="500" step="25" value="-100" /></label>
+        <label>Ufuk: <b id="horizonVal">8 hafta</b>
+          <input type="range" id="horizon" min="0" max="26" step="1" value="8" /></label>
+      </div>
+      <div class="table-wrap"><table id="scenTable"></table></div>
+      <div id="scenSummary" class="summary"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Haftalık not (yapay zeka + doğrulama)</h2>
+      <div class="row-gap">
+        <select id="noteMode"><option value="llm">Claude</option><option value="rule">Kural tabanlı</option></select>
+        <button id="btnNote" class="btn">Not üret</button>
+      </div>
+    </div>
+    <div id="noteMeta" class="muted"></div>
+    <article id="noteBody" class="note-body">Henüz not üretilmedi.</article>
+    <div id="noteValidation"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Veri hattı çalışmaları ve kalite raporu</h2></div>
+    <div class="table-wrap"><table id="runsTable"></table></div>
+  </section>
+
+  <footer class="muted">Kaynak: TCMB EVDS (demo modunda sentetik veri). Bu panel karar desteği içindir; fiyatlama önerisi değildir.</footer>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
